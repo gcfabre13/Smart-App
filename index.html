@@ -52,6 +52,8 @@
     .results-categories{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
     .result-group{border:1px solid var(--line);border-radius:12px;padding:14px}
     .result-group h4{margin:0 0 10px}
+    .result-card{border:1px solid var(--line);border-radius:10px;padding:12px;min-width:0;background:#fff}
+    .result-value{font-size:1.15rem}
     .results-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
     .assessment-questions{margin-top:9px}
     .question-list{list-style:none;margin:8px 0;padding:0}
@@ -236,7 +238,6 @@
     }
     function renderObservationCard(item,label){
       var card=document.createElement("article");card.className="result-card";
-      var cat=document.createElement("div");cat.className="result-category";cat.textContent=label;card.appendChild(cat);
       var name=document.createElement("div");name.className="result-name";name.textContent=friendlyObservationName(item);card.appendChild(name);
       var parts=Array.isArray(item.component)?item.component:[];var value=document.createElement("div");value.className="result-value";value.textContent=parts.length?parts.length+" recorded responses":observationValue(item);card.appendChild(value);
       var date=document.createElement("div");date.className="result-date";date.textContent="Recorded "+(observationDate(item)||"Date not recorded");card.appendChild(date);
@@ -253,7 +254,7 @@
 
     function observationCategory(item) {
       var text=(codeText(item.code)+" "+(item.category||[]).map(codeText).join(" ")).toLowerCase();
-      if(/prapare|questionnaire|screening|social determinant|assessment|survey|sdoh/.test(text))return "Health assessments";
+      if(/prapare|questionnaire|screening|social determinant|assessment|survey|sdoh|audit-c|phq-\d|total score/.test(text))return "Health assessments";
       if(/body mass index|\bbmi\b|body weight|body height|height|weight/.test(text))return "Body measurements";
       if(/blood pressure|systolic|diastolic|heart rate|pulse|respiratory rate|oxygen saturation|temperature/.test(text))return "Vital signs";
       if(/erythrocyte|platelet|hemoglobin|hematocrit|leukocyte|white blood|red blood|triglyceride|cholesterol|glucose|creatinine|blood urea|\bmch\b|\bmcv\b|\brdw\b/.test(text))return "Blood tests";
@@ -273,7 +274,8 @@
         [/tobacco smoking status|smoking status/,"Smoking Status"],[/pain severity|pain score/,"Pain Score"]
       ];
       for(var i=0;i<names.length;i++)if(names[i][0].test(text))return names[i][1];
-      return original||"Health result";
+      if(/prapare/i.test(original))return "PRAPARE assessment";
+      return (original||"Health result").replace(/\s*\[(Reported|finding)\]/gi,"").replace(/\s*\[AUDIT-C\]/i," (AUDIT-C)");
     }
 
     function observationValue(item) {
@@ -283,8 +285,8 @@
         var rounded=number.toLocaleString("en-US",{maximumFractionDigits:decimals});
         return rounded+(quantity.unit?" "+quantity.unit:"");
       }
-      if(item.valueString)return item.valueString;
-      if(item.valueCodeableConcept)return codeText(item.valueCodeableConcept)||"Value recorded";
+      if(item.valueString){var text=item.valueString.trim();var score=text.match(/^(-?\d+(?:\.\d+)?)\s*\{score\}$/i);return score?score[1]:text;}
+      if(item.valueCodeableConcept)return (codeText(item.valueCodeableConcept)||"Value recorded").replace(/\s*\(finding\)/gi,"");
       if(item.valueBoolean!=null)return item.valueBoolean?"Yes":"No";
       if(item.component&&item.component.length) {
         return item.component.map(function(part){
