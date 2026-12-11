@@ -30,7 +30,7 @@
     .profile-field{display:flex;flex-direction:column;gap:3px;min-width:0}
     .profile-field span{color:var(--muted);font-size:.74rem;font-weight:750;letter-spacing:.07em;text-transform:uppercase}
     .profile-field strong{font-size:.96rem;font-weight:650;overflow-wrap:anywhere}
-    .profile-note{color:#536779;font-size:.82rem;max-width:220px;text-align:right}
+    
     .section-heading{display:flex;align-items:end;justify-content:space-between;gap:12px;margin:28px 0 13px}
     .section-heading p{color:var(--muted);font-size:.86rem;margin-top:3px}
     .stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
@@ -49,6 +49,29 @@
     .warning{color:var(--warning-ink);background:var(--warning-bg);border-radius:9px;padding:10px 12px;font-size:.84rem}
     .results-panel{grid-column:1/-1}
     .panel-subtitle{color:var(--muted);font-size:.84rem;margin-top:3px}
+    .condition-groups{display:grid;gap:14px}
+    .medication-groups{display:grid;gap:9px}
+    .medication-card{border:1px solid var(--line);border-radius:10px;padding:11px;min-width:0}
+    .medication-title{font-size:.9rem;font-weight:700;overflow-wrap:anywhere}
+    .medication-count{color:var(--muted);font-size:.76rem;font-weight:500;margin-left:5px}
+    .medication-meta{color:var(--muted);font-size:.8rem;margin-top:5px}
+    .medication-records{margin-top:7px;font-size:.8rem}
+    .medication-records summary{cursor:pointer;color:var(--blue-dark);font-weight:600}
+    .medication-records ul{margin:5px 0 0;padding-left:18px;color:var(--muted)}
+    .vaccine-dose-list{list-style:none;margin:7px 0 0;padding:0}
+    .vaccine-dose-list li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;border-top:1px solid #edf1f4;padding:7px 0;font-size:.82rem}
+    .vaccine-dose-list li:first-child{border-top:0}
+    .vaccine-status{color:var(--muted)}
+    .condition-group{border-top:1px solid var(--line);padding-top:12px}
+    .condition-group:first-child{border-top:0;padding-top:0}
+    .condition-group h4{margin:0 0 9px;font-size:.9rem;color:var(--blue-dark)}
+    .condition-items{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+    .condition-item{border:1px solid var(--line);border-radius:10px;padding:11px;min-width:0}
+    .condition-name{font-weight:650;font-size:.9rem}
+    .condition-meta{color:var(--muted);font-size:.78rem;margin-top:4px}
+    .condition-records{margin-top:7px;font-size:.8rem}
+    .condition-records summary{cursor:pointer;color:var(--blue-dark);font-weight:600}
+    .condition-records ul{margin:5px 0 0;padding-left:18px;color:var(--muted)}
     .results-categories{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
     .result-group{border:1px solid var(--line);border-radius:12px;padding:14px}
     .result-group h4{margin:0 0 10px}
@@ -85,7 +108,7 @@
       main{padding:22px 15px 40px}.topbar{padding:14px 16px}
       .profile{align-items:flex-start;flex-direction:column}.profile-info{gap:14px}
       .profile-note{text-align:left;max-width:none}.stats{grid-template-columns:repeat(2,1fr)}
-      .content-grid,.results-list{grid-template-columns:1fr}
+      .content-grid,.results-list,.condition-items{grid-template-columns:1fr}
     }
   </style>
 </head>
@@ -116,23 +139,23 @@
             <div class="profile-field"><span>Age</span><strong id="identity-age">Not recorded</strong></div>
           </div>
         </div>
-        <div class="profile-note">Your dashboard is based on information returned by your connected healthcare record.</div>
+        
       </section>
 
       <div class="section-heading"><div><h2>Your health at a glance</h2><p>Quick counts of the records currently available.</p></div></div>
       <section class="stats" aria-label="Health record counts">
         <div class="stat"><div class="stat-label">Conditions</div><div class="stat-number" id="count-problems">—</div><div class="stat-hint">Records available</div></div>
         <div class="stat"><div class="stat-label">Allergies</div><div class="stat-number" id="count-allergies">—</div><div class="stat-hint">Records available</div></div>
-        <div class="stat"><div class="stat-label">Medication requests</div><div class="stat-number" id="count-medications">—</div><div class="stat-hint">Records available</div></div>
+        <div class="stat"><div class="stat-label">Medications</div><div class="stat-number" id="count-medications">—</div><div class="stat-hint">Records available</div></div>
         <div class="stat"><div class="stat-label">Immunizations</div><div class="stat-number" id="count-immunizations">—</div><div class="stat-hint">Records available</div></div>
         <div class="stat"><div class="stat-label">Test results</div><div class="stat-number" id="count-results">—</div><div class="stat-hint">Records available</div></div>
       </section>
 
       <div class="section-heading"><div><h2>Your health information</h2><p>Review information currently documented in your connected record.</p></div></div>
       <section class="content-grid">
-        <article class="panel"><div class="panel-header"><h3>Conditions</h3><span class="count" id="badge-problems">0</span></div><ul class="record-list" id="problems"></ul></article>
+        <article class="panel"><div class="panel-header"><h3>Conditions</h3><span class="count" id="badge-problems">0</span></div><div id="problems" class="condition-groups"></div></article>
         <article class="panel"><div class="panel-header"><h3>Allergies and intolerances</h3><span class="count" id="badge-allergies">0</span></div><ul class="record-list" id="allergies"></ul></article>
-        <article class="panel"><div class="panel-header"><h3>Medication requests</h3><span class="count" id="badge-medications">0</span></div><ul class="record-list" id="medications"></ul></article>
+        <article class="panel"><div class="panel-header"><h3>Medications</h3><span class="count" id="badge-medications">0</span></div><div id="medications" class="medication-groups"></div></article>
         <article class="panel"><div class="panel-header"><h3>Immunizations</h3><span class="count" id="badge-immunizations">0</span></div><div id="immunizations"></div></article>
         <article class="panel results-panel">
           <div class="panel-header"><div><h3>Health results</h3><p class="panel-subtitle">Your recorded measurements and test results.</p></div><span class="count" id="badge-results">0</span></div>
@@ -204,13 +227,34 @@
       document.getElementById("identity-dob").textContent=formatBirthDate(patient.birthDate);
       document.getElementById("identity-age").textContent=formatAge(patient.birthDate);
 
-      renderSection("problems","Condition",data.problems,function(item){return codeText(item.code);});
+      renderConditions(data.problems);
       renderSection("allergies","AllergyIntolerance",data.allergies,function(item){return codeText(item.code);});
-      renderSection("medications","MedicationRequest",data.medications,medicationName);
+      renderMedications(data.medications);
       renderImmunizations(data.immunizations);
       renderResults(data.results);
     }
 
+    function renderMedications(items){
+      document.getElementById("count-medications").textContent=items.length;document.getElementById("badge-medications").textContent=items.length;var box=document.getElementById("medications");box.textContent="";
+      if(loadWarnings.MedicationRequest){var warning=document.createElement("p");warning.className="warning";warning.textContent="Medication information could not be loaded. Please try signing in again later.";box.appendChild(warning);return;}if(!items.length){var empty=document.createElement("p");empty.className="empty";empty.textContent="No medications are currently documented in this record.";box.appendChild(empty);return;}var groups={};items.forEach(function(x,index){var name=medicationName(x),available=name!=="Medication name not available",key=available?name.toLowerCase():"unlabeled-"+(x.id||index);groups[key]=groups[key]||{name:available?name:"Medication name not recorded",records:[]};groups[key].records.push(x);});
+      Object.keys(groups).sort().forEach(function(key){var item=groups[key],card=document.createElement("article");card.className="medication-card";var title=document.createElement("div");title.className="medication-title";title.textContent=item.name;if(item.records.length>1){var count=document.createElement("span");count.className="medication-count";count.textContent=item.records.length+" prescriptions";title.appendChild(count);}card.appendChild(title);
+        if(item.records.length===1){var meta=medicationRecordText(item.records[0]);if(meta){var line=document.createElement("div");line.className="medication-meta";line.textContent=meta;card.appendChild(line);}}else{var details=document.createElement("details");details.className="medication-records";var summary=document.createElement("summary");summary.textContent="View prescription details";details.appendChild(summary);var ul=document.createElement("ul");item.records.forEach(function(record){var li=document.createElement("li");li.textContent=medicationRecordText(record)||"Details not recorded";ul.appendChild(li);});details.appendChild(ul);card.appendChild(details);}box.appendChild(card);});
+    }
+    function medicationRecordText(item){var bits=[];if(item.status)bits.push("Status: "+item.status.replace(/-/g," "));if(item.authoredOn)bits.push("Prescribed "+formatDate(item.authoredOn));var instructions=Array.isArray(item.dosageInstruction)?item.dosageInstruction:[];instructions.forEach(function(d){if(d.text)bits.push("Directions: "+d.text);});return bits.join(" · ");}
+    function renderConditions(items) {
+      var total=items.length;document.getElementById("count-problems").textContent=total;document.getElementById("badge-problems").textContent=total;
+      var container=document.getElementById("problems");container.textContent="";
+      if(loadWarnings.Condition){var warning=document.createElement("p");warning.className="warning";warning.textContent="Conditions could not be loaded. Please try signing in again later.";container.appendChild(warning);return;}
+      if(!total){var empty=document.createElement("p");empty.className="empty";empty.textContent="No conditions are currently documented in this record.";container.appendChild(empty);return;}
+      var groups={};items.forEach(function(item){var raw=codeText(item.code)||"Condition name not recorded",name=cleanConditionName(raw),key=name.toLowerCase(),group=conditionGroup(name);groups[group]=groups[group]||{};groups[group][key]=groups[group][key]||{name:name,records:[]};groups[group][key].records.push(item);});
+      ["Health conditions","Social and daily life","Care reminders","Other documented items"].forEach(function(groupName){var group=groups[groupName];if(!group)return;var section=document.createElement("section");section.className="condition-group";var heading=document.createElement("h4");heading.textContent=groupName;section.appendChild(heading);var list=document.createElement("div");list.className="condition-items";
+        Object.keys(group).sort().forEach(function(key){var item=group[key],card=document.createElement("article");card.className="condition-item";var name=document.createElement("div");name.className="condition-name";name.textContent=item.name;card.appendChild(name);
+          if(item.records.length===1){var meta=conditionRecordText(item.records[0]);if(meta){var line=document.createElement("div");line.className="condition-meta";line.textContent=meta;card.appendChild(line);}}
+          else {var details=document.createElement("details");details.className="condition-records";var summary=document.createElement("summary");summary.textContent=item.records.length+" records";details.appendChild(summary);var records=document.createElement("ul");item.records.forEach(function(record){var row=document.createElement("li");row.textContent=conditionRecordText(record)||"Date and status not recorded";records.appendChild(row);});details.appendChild(records);card.appendChild(details);}list.appendChild(card);});section.appendChild(list);container.appendChild(section);});
+    }
+    function conditionGroup(name){var text=name.toLowerCase();if(/medication review|medication reconciliation|medication management/.test(text))return "Care reminders";if(/employment|employed|unemployed|labor force|criminal record|social contact|social isolation/.test(text))return "Social and daily life";if(/disorder|disease|infarction|pharyngitis|sinusitis|gingivitis|cerebrovascular|fracture|abnormal finding/.test(text))return "Health conditions";return "Other documented items";}
+    function cleanConditionName(name){return String(name).replace(/\s*\((finding|disorder|situation|event|problem)\)\s*$/i,"").replace(/\s+/g," ").trim();}
+    function conditionRecordText(item){var bits=[];var status=codeText(item.clinicalStatus)||codeText(item.verificationStatus);if(status)bits.push(status.replace(/\s*\((finding|disorder|situation)\)/i,""));var date=item.recordedDate||item.onsetDateTime||(item.onsetPeriod&&item.onsetPeriod.start);if(date)bits.push("Recorded "+formatDate(date));return bits.join(" · ");}
     function renderSection(id,resourceType,items,label) {
       document.getElementById("count-"+id).textContent=items.length;
       document.getElementById("badge-"+id).textContent=items.length;
@@ -245,8 +289,8 @@
     }
     function renderImmunizations(items){
       document.getElementById("count-immunizations").textContent=items.length;document.getElementById("badge-immunizations").textContent=items.length;var box=document.getElementById("immunizations");box.textContent="";
-      if(loadWarnings.Immunization){var warning=document.createElement("p");warning.className="warning";warning.textContent="Immunizations could not be loaded. Please try signing in again later.";box.appendChild(warning);return;}if(!items.length){box.textContent="No immunizations are currently documented in this record.";return;}var groups={};items.forEach(function(x){var n=codeText(x.vaccineCode)||"Vaccine not specified";(groups[n]||(groups[n]=[])).push(x);});
-      Object.keys(groups).sort().forEach(function(n){var g=document.createElement("section");g.className="immunization-group";var h=document.createElement("h4");h.textContent=n;g.appendChild(h);groups[n].sort(function(x,y){return immunizationTime(y)-immunizationTime(x);}).forEach(function(x){var row=document.createElement("div");var date=x.occurrenceDateTime||x.occurrenceString;var bits=[date?formatDate(date):"Date not recorded"];if(x.doseQuantity&&x.doseQuantity.value!=null)bits.push("Dose: "+x.doseQuantity.value+(x.doseQuantity.unit?" "+x.doseQuantity.unit:""));bits.push("Status: "+(x.status||"Status not recorded"));row.textContent=bits.join(" · ");g.appendChild(row);});box.appendChild(g);});
+      if(loadWarnings.Immunization){var warning=document.createElement("p");warning.className="warning";warning.textContent="Immunizations could not be loaded. Please try signing in again later.";box.appendChild(warning);return;}if(!items.length){var empty=document.createElement("p");empty.className="empty";empty.textContent="No immunizations are currently documented in this record.";box.appendChild(empty);return;}var groups={};items.forEach(function(x){var n=codeText(x.vaccineCode)||"Vaccine not specified";(groups[n]||(groups[n]=[])).push(x);});
+      Object.keys(groups).sort().forEach(function(n){var g=document.createElement("section");g.className="immunization-group";var h4=document.createElement("h4");h4.textContent=n;g.appendChild(h4);var list=document.createElement("ul");list.className="vaccine-dose-list";groups[n].sort(function(x,y){return immunizationTime(y)-immunizationTime(x);}).forEach(function(x){var row=document.createElement("li"),raw=x.occurrenceDateTime||x.occurrenceString;var date=document.createElement("span");date.textContent=raw?formatDate(raw):"Date not recorded";row.appendChild(date);var status=document.createElement("span");status.className="vaccine-status";var bits=["Status: "+(x.status?x.status.replace(/-/g," "):"Not recorded")];if(x.doseQuantity&&x.doseQuantity.value!=null)bits.push("Dose: "+x.doseQuantity.value+(x.doseQuantity.unit?" "+x.doseQuantity.unit:""));status.textContent=bits.join(" · ");row.appendChild(status);list.appendChild(row);});g.appendChild(list);box.appendChild(g);});
     }
     function formatDate(raw){if(!raw)return "";var d=new Date(raw);return isNaN(d.getTime())?String(raw).slice(0,10):d.toLocaleDateString("en-US",{year:"numeric",month:"long",day:"numeric",timeZone:"UTC"});}
     function immunizationTime(x){var d=Date.parse(x.occurrenceDateTime||x.occurrenceString||"");return isNaN(d)?0:d;}
@@ -306,7 +350,7 @@
       return date.toLocaleDateString("en-US",{year:"numeric",month:"long",day:"numeric",timeZone:"UTC"});
     }
     function emptyLabel(type) {
-      return ({Condition:"condition records",AllergyIntolerance:"allergy records",MedicationRequest:"medication requests",Immunization:"immunization records",Observation:"test results"})[type]||"records";
+      return ({Condition:"condition records",AllergyIntolerance:"allergy records",MedicationRequest:"medications",Immunization:"immunization records",Observation:"test results"})[type]||"records";
     }
 
     // SMART Health Link: encrypt the IPS, host it on the public SHL demo API,
