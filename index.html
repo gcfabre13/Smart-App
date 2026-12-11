@@ -49,7 +49,16 @@
     .warning{color:var(--warning-ink);background:var(--warning-bg);border-radius:9px;padding:10px 12px;font-size:.84rem}
     .results-panel{grid-column:1/-1}
     .panel-subtitle{color:var(--muted);font-size:.84rem;margin-top:3px}
-    .results-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+    .results-categories{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+    .result-group{border:1px solid var(--line);border-radius:12px;padding:14px}
+    .result-group h4{margin:0 0 10px}
+    .results-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+    .assessment-questions{margin-top:9px}
+    .question-list{list-style:none;margin:8px 0;padding:0}
+    .question-list li{border-top:1px solid var(--line);padding:7px 0;font-size:.82rem}
+    .question-list strong{display:block}
+    .immunization-group{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+    @media(max-width:620px){.results-categories,.results-list{grid-template-columns:1fr}}
     .result-card{border:1px solid var(--line);border-radius:12px;padding:14px;min-width:0;background:#fff}
     .result-category{color:var(--blue);font-size:.72rem;font-weight:750;letter-spacing:.07em;text-transform:uppercase;margin-bottom:7px}
     .result-name{font-weight:700;font-size:.94rem}
@@ -117,18 +126,18 @@
         <div class="stat"><div class="stat-label">Test results</div><div class="stat-number" id="count-results">—</div><div class="stat-hint">Records available</div></div>
       </section>
 
-      <div class="section-heading"><div><h2>Your health information</h2><p>Review the information returned for your record.</p></div></div>
+      <div class="section-heading"><div><h2>Your health information</h2><p>Review information currently documented in your connected record.</p></div></div>
       <section class="content-grid">
         <article class="panel"><div class="panel-header"><h3>Conditions</h3><span class="count" id="badge-problems">0</span></div><ul class="record-list" id="problems"></ul></article>
         <article class="panel"><div class="panel-header"><h3>Allergies and intolerances</h3><span class="count" id="badge-allergies">0</span></div><ul class="record-list" id="allergies"></ul></article>
         <article class="panel"><div class="panel-header"><h3>Medication requests</h3><span class="count" id="badge-medications">0</span></div><ul class="record-list" id="medications"></ul></article>
-        <article class="panel"><div class="panel-header"><h3>Immunizations</h3><span class="count" id="badge-immunizations">0</span></div><ul class="record-list" id="immunizations"></ul></article>
+        <article class="panel"><div class="panel-header"><h3>Immunizations</h3><span class="count" id="badge-immunizations">0</span></div><div id="immunizations"></div></article>
         <article class="panel results-panel">
           <div class="panel-header"><div><h3>Health results</h3><p class="panel-subtitle">Your recorded measurements and test results.</p></div><span class="count" id="badge-results">0</span></div>
-          <div id="results" class="results-list"></div>
+          <div class="results-categories"><section class="result-group"><h4>Blood tests</h4><div id="results-blood" class="results-list"></div></section><section class="result-group"><h4>Vital signs</h4><div id="results-vitals" class="results-list"></div></section><section class="result-group"><h4>Body measurements</h4><div id="results-body" class="results-list"></div></section><section class="result-group"><h4>Health assessments</h4><div id="results-assessments" class="results-list"></div></section><section class="result-group"><h4>Other results</h4><div id="results-other" class="results-list"></div></section></div>
           <p class="results-note">These are historical records from your connected healthcare record and may not be your most recent measurements. Your healthcare professional can help interpret what they mean for you.</p>
         </article>
-        <article class="panel"><div class="panel-header"><h3>About your information</h3></div><p class="muted" style="font-size:.9rem">This dashboard displays information returned by the connected FHIR server. It may not include every part of your medical history. A section with no returned records does not prove that the information does not exist.</p></article>
+        <article class="panel"><div class="panel-header"><h3>About your information</h3></div><p class="muted" style="font-size:.9rem">This dashboard displays information returned by the connected FHIR server. It may not include every part of your medical history. Some information may not be available here.</p></article>
       </section>
 
       <section class="share-panel">
@@ -196,7 +205,7 @@
       renderSection("problems","Condition",data.problems,function(item){return codeText(item.code);});
       renderSection("allergies","AllergyIntolerance",data.allergies,function(item){return codeText(item.code);});
       renderSection("medications","MedicationRequest",data.medications,medicationName);
-      renderSection("immunizations","Immunization",data.immunizations,function(item){return codeText(item.vaccineCode);});
+      renderImmunizations(data.immunizations);
       renderResults(data.results);
     }
 
@@ -210,42 +219,41 @@
       }
       if(!items.length) {
         var empty=document.createElement("li"); empty.className="empty";
-        empty.textContent="No "+emptyLabel(resourceType)+" were returned for this patient record. This does not confirm that none exist.";
+        empty.textContent="No "+emptyLabel(resourceType)+" are currently documented in this record.";
         list.appendChild(empty); return;
       }
       items.forEach(function(item){var li=document.createElement("li");li.textContent=label(item)||"Description not available";list.appendChild(li);});
     }
 
     function renderResults(items) {
-      document.getElementById("count-results").textContent=items.length;
-      document.getElementById("badge-results").textContent=items.length;
-      var container=document.getElementById("results"); container.textContent="";
-      if(loadWarnings.Observation) {
-        var warning=document.createElement("div");warning.className="warning";
-        warning.textContent="Health results could not be loaded. Please try signing in again later.";container.appendChild(warning);return;
-      }
-      if(!items.length) {
-        var empty=document.createElement("div");empty.className="empty";
-        empty.textContent="No test results were returned for this patient record. This does not mean that no results or measurements exist.";
-        container.appendChild(empty);return;
-      }
-      items.forEach(function(item) {
-        var card=document.createElement("article");card.className="result-card";
-        var category=document.createElement("div");category.className="result-category";category.textContent=observationCategory(item);card.appendChild(category);
-        var name=document.createElement("div");name.className="result-name";name.textContent=friendlyObservationName(item);card.appendChild(name);
-        var value=document.createElement("div");value.className="result-value";value.textContent=observationValue(item);card.appendChild(value);
-        var dateText=observationDate(item);
-        if(dateText){var date=document.createElement("div");date.className="result-date";date.textContent="Recorded "+dateText;card.appendChild(date);}
-        var original=codeText(item.code);
-        if(original&&original.toLowerCase()!==friendlyObservationName(item).toLowerCase()){
-          var detail=document.createElement("div");detail.className="result-detail";detail.textContent="Clinical label: "+original;card.appendChild(detail);
-        }
-        container.appendChild(card);
-      });
+      document.getElementById("count-results").textContent=items.length;document.getElementById("badge-results").textContent=items.length;
+      var keys={"Blood tests":"blood","Vital signs":"vitals","Body measurements":"body","Health assessments":"assessments","Other results":"other"},groups={};
+      Object.keys(keys).forEach(function(k){groups[k]=[];document.getElementById("results-"+keys[k]).textContent="";});
+      if(loadWarnings.Observation){document.getElementById("results-other").textContent="Health results could not be loaded. Please try again later.";return;}
+      if(!items.length){document.getElementById("results-other").textContent="No health results are currently documented in this record.";return;}
+      items.forEach(function(item){groups[observationCategory(item)].push(item);});
+      Object.keys(groups).forEach(function(k){groups[k].sort(function(x,y){return observationTime(y)-observationTime(x);});groups[k].forEach(function(item){document.getElementById("results-"+keys[k]).appendChild(renderObservationCard(item,k));});});
     }
+    function renderObservationCard(item,label){
+      var card=document.createElement("article");card.className="result-card";
+      var cat=document.createElement("div");cat.className="result-category";cat.textContent=label;card.appendChild(cat);
+      var name=document.createElement("div");name.className="result-name";name.textContent=friendlyObservationName(item);card.appendChild(name);
+      var parts=Array.isArray(item.component)?item.component:[];var value=document.createElement("div");value.className="result-value";value.textContent=parts.length?parts.length+" recorded responses":observationValue(item);card.appendChild(value);
+      var date=document.createElement("div");date.className="result-date";date.textContent="Recorded "+(observationDate(item)||"Date not recorded");card.appendChild(date);
+      if(parts.length){var details=document.createElement("details");details.className="assessment-questions";var sum=document.createElement("summary");sum.textContent="View questions and answers";details.appendChild(sum);var ul=document.createElement("ul");ul.className="question-list";parts.forEach(function(p){var li=document.createElement("li"),q=document.createElement("strong");q.textContent=codeText(p.code)||"Question";li.appendChild(q);var ans=document.createElement("span");ans.textContent=observationValue(p);li.appendChild(ans);ul.appendChild(li);});details.appendChild(ul);card.appendChild(details);}return card;
+    }
+    function renderImmunizations(items){
+      document.getElementById("count-immunizations").textContent=items.length;document.getElementById("badge-immunizations").textContent=items.length;var box=document.getElementById("immunizations");box.textContent="";
+      if(loadWarnings.Immunization){var warning=document.createElement("p");warning.className="warning";warning.textContent="Immunizations could not be loaded. Please try signing in again later.";box.appendChild(warning);return;}if(!items.length){box.textContent="No immunizations are currently documented in this record.";return;}var groups={};items.forEach(function(x){var n=codeText(x.vaccineCode)||"Vaccine not specified";(groups[n]||(groups[n]=[])).push(x);});
+      Object.keys(groups).sort().forEach(function(n){var g=document.createElement("section");g.className="immunization-group";var h=document.createElement("h4");h.textContent=n;g.appendChild(h);groups[n].sort(function(x,y){return immunizationTime(y)-immunizationTime(x);}).forEach(function(x){var row=document.createElement("div");var date=x.occurrenceDateTime||x.occurrenceString;var bits=[date?formatDate(date):"Date not recorded"];if(x.doseQuantity&&x.doseQuantity.value!=null)bits.push("Dose: "+x.doseQuantity.value+(x.doseQuantity.unit?" "+x.doseQuantity.unit:""));bits.push("Status: "+(x.status||"Status not recorded"));row.textContent=bits.join(" · ");g.appendChild(row);});box.appendChild(g);});
+    }
+    function formatDate(raw){if(!raw)return "";var d=new Date(raw);return isNaN(d.getTime())?String(raw).slice(0,10):d.toLocaleDateString("en-US",{year:"numeric",month:"long",day:"numeric",timeZone:"UTC"});}
+    function immunizationTime(x){var d=Date.parse(x.occurrenceDateTime||x.occurrenceString||"");return isNaN(d)?0:d;}
+    function observationTime(x){var d=Date.parse(x.effectiveDateTime||(x.effectivePeriod&&x.effectivePeriod.start)||x.issued||"");return isNaN(d)?0:d;}
 
     function observationCategory(item) {
-      var text=codeText(item.code).toLowerCase();
+      var text=(codeText(item.code)+" "+(item.category||[]).map(codeText).join(" ")).toLowerCase();
+      if(/prapare|questionnaire|screening|social determinant|assessment|survey|sdoh/.test(text))return "Health assessments";
       if(/body mass index|\bbmi\b|body weight|body height|height|weight/.test(text))return "Body measurements";
       if(/blood pressure|systolic|diastolic|heart rate|pulse|respiratory rate|oxygen saturation|temperature/.test(text))return "Vital signs";
       if(/erythrocyte|platelet|hemoglobin|hematocrit|leukocyte|white blood|red blood|triglyceride|cholesterol|glucose|creatinine|blood urea|\bmch\b|\bmcv\b|\brdw\b/.test(text))return "Blood tests";
@@ -295,7 +303,6 @@
       if(isNaN(date.getTime()))return raw.slice(0,10);
       return date.toLocaleDateString("en-US",{year:"numeric",month:"long",day:"numeric",timeZone:"UTC"});
     }
-
     function emptyLabel(type) {
       return ({Condition:"condition records",AllergyIntolerance:"allergy records",MedicationRequest:"medication requests",Immunization:"immunization records",Observation:"test results"})[type]||"records";
     }
